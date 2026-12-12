@@ -4,7 +4,9 @@
     {
       "name": "be-english",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["src/serve.mjs"],
+      "runtimeArgs": [
+        "src/serve.mjs"
+      ],
       "port": 4321
     }
   ]

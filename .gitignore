@@ -1,0 +1,6 @@
+# Documentos comerciales: no se publican en el repositorio
+*.docx
+*.pptx
+*.pdf
+~$*
+node_modules/

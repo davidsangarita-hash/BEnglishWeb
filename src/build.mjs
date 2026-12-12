@@ -1,5 +1,5 @@
 // Genera el sitio estático en /public.  Uso:  npm run build
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync as writeRaw } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -14,6 +14,20 @@ import { evaluation } from './data.mjs';
 import { evaluationPage, evaluationSelector } from './evaluacion.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
+
+// BASE_PATH permite publicar el sitio en una subcarpeta, p. ej. GitHub Pages en /BEnglishWeb.
+// Sin BASE_PATH (hosting propio) las rutas quedan en la raíz, como siempre.
+const BASE = (process.env.BASE_PATH || '').replace(/\/$/, '');
+function rebase(html) {
+  if (!BASE) return html;
+  html = html
+    .replace(/\b(href|src|action|poster)="\/(?!\/)/g, `$1="${BASE}/`)
+    .replace(/url=\/(?!\/)/g, `url=${BASE}/`);
+  // Copia de prueba: que Google no la indexe en lugar del dominio oficial.
+  if (!html.includes('name="robots"')) html = html.replace('<head>', '<head><meta name="robots" content="noindex">');
+  return html;
+}
+function writeFileSync(file, data) { writeRaw(file, String(file).endsWith('.html') ? rebase(data) : data); }
 const written = [];
 function out(path, html) {
   const file = path.endsWith('.html') || path.endsWith('.xml') || path.endsWith('.txt') || path.startsWith('.')
