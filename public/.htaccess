@@ -1,0 +1,36 @@
+# Be English Training Club — Apache / LiteSpeed
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Forzar HTTPS y dominio sin www
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://benglishamerica.com%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Páginas del sitio anterior que se eliminan (demo del tema, post de ejemplo, feed)
+Redirect 301 /elementos/ /
+Redirect 301 /hello-world/ /
+Redirect 301 /feed/ /
+Redirect 301 /christmascomestomoominvalley/ /bekids/
+Redirect 301 /category/uncategorized/ /
+
+# Bloquear rutas de WordPress que ya no existen
+RedirectMatch 410 ^/wp-login\.php$
+RedirectMatch 410 ^/xmlrpc\.php$
+
+# Presentaciones privadas (/p/...): fuera de buscadores aunque alguien comparta el enlace
+<IfModule mod_headers.c>
+<If "%{REQUEST_URI} =~ m#^/p/#">
+Header set X-Robots-Tag "noindex, nofollow, noarchive"
+Header set Referrer-Policy "no-referrer"
+</If>
+</IfModule>
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType text/css "access plus 1 month"
+ExpiresByType application/javascript "access plus 1 month"
+ExpiresByType image/svg+xml "access plus 1 year"
+</IfModule>
